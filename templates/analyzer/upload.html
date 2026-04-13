@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 2rem auto;">
+    <h2 style="text-align: center; margin-bottom: 2rem;">Upload Resume for Analysis</h2>
+    
+    <form method="POST" enctype="multipart/form-data" id="upload-form">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="job_id">Select Target Job Description</label>
+            <select name="job_id" id="job_id" class="form-input" required>
+                <option value="">-- Choose a Job --</option>
+                {% for job in jobs %}
+                    <option value="{{ job.id }}">{{ job.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Upload Resume (PDF only)</label>
+            <div class="dropzone" id="dropzone">
+                <div style="font-size: 3rem; color: var(--primary-color);">📄</div>
+                <h3 style="margin-top: 1rem;">Drag & Drop your resume here</h3>
+                <p>or click to browse files</p>
+                <p id="file-name-display" style="font-weight: 600; color: var(--primary-color); margin-top: 1rem;"></p>
+            </div>
+            <input type="file" name="resume" id="resume-upload" accept=".pdf" required>
+        </div>
+
+        <button type="submit" class="nav-btn-filled btn-block" style="padding: 1rem; font-size: 1.1rem;">
+            Analyze Resume
+        </button>
+    </form>
+    
+    <div class="loader-container" id="loader">
+        <div class="spinner"></div>
+        <h3 style="color: var(--primary-color);">Analyzing Resume...</h3>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">Extracting keywords and calculating your ATS score.</p>
+    </div>
+</div>
+{% endblock %}

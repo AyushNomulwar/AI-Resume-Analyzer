@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>Dashboard</h2>
+    <a href="{% url 'analyzer:upload' %}" class="nav-btn-filled">+ New Analysis</a>
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="dashboard-grid" style="margin-top: 0;">
+        <div class="stat-card">
+            <div class="stat-number">{{ total_analyzed }}</div>
+            <div class="stat-label">Resumes Analyzed</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" style="color: {% if avg_score >= 70 %}var(--success){% elif avg_score >= 40 %}var(--warning){% else %}var(--danger){% endif %}">
+                {{ avg_score }}%
+            </div>
+            <div class="stat-label">Average ATS Score</div>
+        </div>
+    </div>
+</div>
+
+<h3>Recent Analyses</h3>
+<div class="card" style="margin-top: 1rem; padding: 0;">
+    {% if results %}
+        <ul class="history-list">
+            {% for result in results %}
+                <li class="history-item">
+                    <div>
+                        <h4 style="margin-bottom: 0.25rem;">{{ result.job.title }}</h4>
+                        <small style="color: var(--text-muted);">Uploaded: {{ result.analyzed_at|date:"M d, Y" }}</small>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="font-weight: 600; color: {% if result.score >= 70 %}var(--success){% elif result.score >= 40 %}var(--warning){% else %}var(--danger){% endif %}">
+                            {{ result.score|floatformat:1 }}%
+                        </div>
+                        <a href="{% url 'analyzer:results' result.id %}" class="nav-btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.9rem;">View</a>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div style="padding: 3rem; text-align: center; color: var(--text-muted);">
+            <p>No resumes analyzed yet.</p>
+            <p>Upload your first resume to see insights here.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
